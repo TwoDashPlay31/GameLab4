@@ -5,57 +5,162 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:EnemyEditor"
         mc:Ignorable="d"
-        Title="MainWindow" Height="570" Width="800">
+        Title="Редактор противников"
+        Height="640" Width="1000"
+        MinHeight="580" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#F0F0F0">
+    <Window.Resources>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="Gray"/>
+            <Setter Property="Margin" Value="0,6,0,2"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+        </Style>
+    </Window.Resources>
+
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <!-- Левая часть для полей ввода -->
-            <ColumnDefinition Width="350" />
-            <!-- Правая часть для иконок -->
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-        <!-- ЛЕВАЯ ЧАСТЬ -->
-        <StackPanel Grid.Column="0" Margin="10">
-            <TextBlock Text="Список противников:"/>
-            <ListBox Name="EnemiesListBox" Height="80" Margin="0,5" SelectionChanged="EnemiesListBox_SelectionChanged"/>
+        <!-- Шапка -->
+        <Border Grid.Row="0" Background="#F0F0F0"
+                BorderBrush="#CCCCCC" BorderThickness="0,0,0,1"
+                Padding="16,12">
+            <Grid>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="РЕДАКТОР ПРОТИВНИКОВ" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="Создавай противников разных типов и сохраняй их в один JSON-файл"
+                               FontSize="11" Foreground="Gray" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Загрузить JSON" Name="LoadButton" Click="LoadButton_Click" Width="130" Height="32" Margin="0,0,8,0"/>
+                    <Button Content="Сохранить JSON" Name="SaveButton" Click="SaveButton_Click" Width="130" Height="32"/>
+                </StackPanel>
+            </Grid>
+        </Border>
 
-            <TextBlock Text="Имя противника:"/>
-            <TextBox Name="EnemyNameTextBox" Margin="0,5"/>
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="270"/>
+            </Grid.ColumnDefinitions>
 
-            <TextBlock Text="Имя иконки (выберите справа):"/>
-            <TextBox Name="IconNameTextBox" IsReadOnly="True" Margin="0,5"/>
+            <!-- Список противников -->
+            <Border Grid.Column="0" Background="White" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,12,0">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Противники" FontSize="12" Foreground="Gray" Margin="0,0,0,6"/>
+                    <ListBox Grid.Row="1" Name="EnemiesListBox" Background="#F9F9F9" BorderBrush="#CCCCCC"
+                             SelectionChanged="EnemiesListBox_SelectionChanged"/>
+                    <Button Grid.Row="2" Content="Удалить выбранного" Name="RemoveButton" Click="RemoveButton_Click" Height="28" Margin="0,8,0,0"/>
+                </Grid>
+            </Border>
 
-            <TextBlock Text="Базовое здоровье:"/>
-            <TextBox Name="BaseLifeTextBox" Margin="0,5"/>
+            <!-- Форма противника -->
+            <Border Grid.Column="1" Background="White" BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,12,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,8,14,14">
+                        <TextBlock Text="Тип противника" Style="{StaticResource Caption}"/>
+                        <ComboBox Name="TypeComboBox" Height="26" SelectionChanged="TypeComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Обычный" IsSelected="True"/>
+                            <ComboBoxItem Content="Бронированный"/>
+                            <ComboBoxItem Content="Лечащийся"/>
+                        </ComboBox>
 
-            <TextBlock Text="Модификатор жизни:"/>
-            <TextBox Name="LifeModifierTextBox" Margin="0,5"/>
+                        <TextBlock Text="Имя" Style="{StaticResource Caption}"/>
+                        <TextBox Name="EnemyNameTextBox"/>
 
-            <TextBlock Text="Базовое золото:"/>
-            <TextBox Name="BaseGoldTextBox" Margin="0,5"/>
+                        <TextBlock Text="Иконка (выберите справа)" Style="{StaticResource Caption}"/>
+                        <TextBox Name="IconNameTextBox" IsReadOnly="True" Background="#F9F9F9"/>
 
-            <TextBlock Text="Модификатор золота:"/>
-            <TextBox Name="GoldModifierTextBox" Margin="0,5"/>
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Базовое здоровье" Style="{StaticResource Caption}"/>
+                                <TextBox Name="BaseLifeTextBox"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Модификатор здоровья" Style="{StaticResource Caption}"/>
+                                <TextBox Name="LifeModifierTextBox"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Базовое золото" Style="{StaticResource Caption}"/>
+                                <TextBox Name="BaseGoldTextBox"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Модификатор золота" Style="{StaticResource Caption}"/>
+                                <TextBox Name="GoldModifierTextBox"/>
+                            </StackPanel>
+                        </UniformGrid>
 
-            <TextBlock Text="Шанс появления (0,0 - 1,0):"/>
-            <TextBox Name="SpawnChanceTextBox" Margin="0,5"/>
+                        <TextBlock Text="Шанс появления (0 - 1)" Style="{StaticResource Caption}"/>
+                        <TextBox Name="SpawnChanceTextBox"/>
 
-            <Button Content="Добавить" Name="AddButton" Click="AddButton_Click" Margin="0,5"/>
-            <Button Content="Редактировать" Name="EditButton" Click="AddEdit_Click" Margin="0,5"/>
-            <Button Content="Удалить" Name="RemoveButton" Click="RemoveButton_Click" Margin="0,5"/>
-            <Button Content="Сохранить в JSON" Name="SaveButton" Click="SaveButton_Click" Margin="0,5"/>
-            <Button Content="Загрузить из JSON" Name="LoadButton" Click="LoadButton_Click" Margin="0,5"/>
-        </StackPanel>
+                        <!-- Поля, которые есть только у бронированного -->
+                        <StackPanel Name="ArmorPanel" Visibility="Collapsed">
+                            <TextBlock Text="Броня, % (1 - 99)" Style="{StaticResource Caption}"/>
+                            <TextBox Name="ArmorTextBox"/>
+                        </StackPanel>
 
-        <!-- ПРАВАЯ ЧАСТЬ -->
-        <Grid Grid.Column="1" Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+                        <!-- Поля, которые есть только у лечащегося -->
+                        <UniformGrid Name="HealPanel" Columns="2" Visibility="Collapsed">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Шанс лечения (0 - 1)" Style="{StaticResource Caption}"/>
+                                <TextBox Name="HealChanceTextBox"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Лечение, % от здоровья" Style="{StaticResource Caption}"/>
+                                <TextBox Name="HealPercentTextBox"/>
+                            </StackPanel>
+                        </UniformGrid>
 
-            <Button Grid.Row="0" Content="Выбрать папку с иконками" Name="SelectFolderButton" Click="SelectFolderButton_Click" Margin="0,0,0,5"/>
-            <ListBox Grid.Row="1" Name="IconsListBox" SelectionChanged="IconsListBox_SelectionChanged"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Content="Добавить" Name="AddButton" Click="AddButton_Click" Width="110" Height="30" Margin="0,0,8,0"/>
+                            <Button Content="Изменить" Name="EditButton" Click="EditButton_Click" Width="110" Height="30" Margin="0,0,8,0"/>
+                            <Button Content="Очистить" Click="ClearButton_Click" Width="90" Height="30"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Иконки -->
+            <Border Grid.Column="2" Background="White" BorderBrush="#CCCCCC" BorderThickness="1">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Иконки" FontSize="12" Foreground="Gray" Margin="0,0,0,6"/>
+                    <Button Grid.Row="1" Content="Выбрать папку с иконками" Name="SelectFolderButton" Click="SelectFolderButton_Click" Height="28" Margin="0,0,0,8"/>
+                    <ListBox Grid.Row="2" Name="IconsListBox" Background="#F9F9F9" BorderBrush="#CCCCCC"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="IconsListBox_SelectionChanged">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                </Grid>
+            </Border>
         </Grid>
+
+        <!-- Строка состояния -->
+        <Border Grid.Row="2" BorderBrush="#CCCCCC" BorderThickness="0,1,0,0" Padding="16,6">
+            <TextBlock Name="StatusText" Text="Готово" FontSize="11" Foreground="Gray"/>
+        </Border>
     </Grid>
 </Window>
