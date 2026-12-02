@@ -1,0 +1,61 @@
+﻿<Window x:Class="EnemyEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:EnemyEditor"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="570" Width="800">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <!-- Левая часть для полей ввода -->
+            <ColumnDefinition Width="350" />
+            <!-- Правая часть для иконок -->
+        </Grid.ColumnDefinitions>
+
+        <!-- ЛЕВАЯ ЧАСТЬ -->
+        <StackPanel Grid.Column="0" Margin="10">
+            <TextBlock Text="Список противников:"/>
+            <ListBox Name="EnemiesListBox" Height="80" Margin="0,5" SelectionChanged="EnemiesListBox_SelectionChanged"/>
+
+            <TextBlock Text="Имя противника:"/>
+            <TextBox Name="EnemyNameTextBox" Margin="0,5"/>
+
+            <TextBlock Text="Имя иконки (выберите справа):"/>
+            <TextBox Name="IconNameTextBox" IsReadOnly="True" Margin="0,5"/>
+
+            <TextBlock Text="Базовое здоровье:"/>
+            <TextBox Name="BaseLifeTextBox" Margin="0,5"/>
+
+            <TextBlock Text="Модификатор жизни:"/>
+            <TextBox Name="LifeModifierTextBox" Margin="0,5"/>
+
+            <TextBlock Text="Базовое золото:"/>
+            <TextBox Name="BaseGoldTextBox" Margin="0,5"/>
+
+            <TextBlock Text="Модификатор золота:"/>
+            <TextBox Name="GoldModifierTextBox" Margin="0,5"/>
+
+            <TextBlock Text="Шанс появления (0,0 - 1,0):"/>
+            <TextBox Name="SpawnChanceTextBox" Margin="0,5"/>
+
+            <Button Content="Добавить" Name="AddButton" Click="AddButton_Click" Margin="0,5"/>
+            <Button Content="Редактировать" Name="EditButton" Click="AddEdit_Click" Margin="0,5"/>
+            <Button Content="Удалить" Name="RemoveButton" Click="RemoveButton_Click" Margin="0,5"/>
+            <Button Content="Сохранить в JSON" Name="SaveButton" Click="SaveButton_Click" Margin="0,5"/>
+            <Button Content="Загрузить из JSON" Name="LoadButton" Click="LoadButton_Click" Margin="0,5"/>
+        </StackPanel>
+
+        <!-- ПРАВАЯ ЧАСТЬ -->
+        <Grid Grid.Column="1" Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Button Grid.Row="0" Content="Выбрать папку с иконками" Name="SelectFolderButton" Click="SelectFolderButton_Click" Margin="0,0,0,5"/>
+            <ListBox Grid.Row="1" Name="IconsListBox" SelectionChanged="IconsListBox_SelectionChanged"/>
+        </Grid>
+    </Grid>
+</Window>
