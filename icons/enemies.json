@@ -1,20 +1,68 @@
 [
   {
-    "Name": "skeleton",
+    "$type": "CNormalEnemyTemplate",
+    "Name": "Скелет",
     "IconName": "icons/Monsters/skeleton_1.png",
     "BaseLife": 100,
     "LifeModifier": 0.15,
     "BaseGold": 10,
     "GoldModifier": 0.1,
-    "SpawnChance": 0.5
+    "SpawnChance": 0.3
   },
   {
-    "Name": "гоблин",
+    "$type": "CNormalEnemyTemplate",
+    "Name": "Гоблин",
     "IconName": "icons/Monsters/goblin_1.png",
     "BaseLife": 80,
     "LifeModifier": 0.1,
     "BaseGold": 7,
     "GoldModifier": 0.08,
-    "SpawnChance": 0.5
+    "SpawnChance": 0.3
+  },
+  {
+    "$type": "CArmoredEnemyTemplate",
+    "Armor": 40,
+    "Name": "Скелет-латник",
+    "IconName": "icons/Monsters/skeleton_2.png",
+    "BaseLife": 120,
+    "LifeModifier": 0.15,
+    "BaseGold": 16,
+    "GoldModifier": 0.12,
+    "SpawnChance": 0.2
+  },
+  {
+    "$type": "CArmoredEnemyTemplate",
+    "Armor": 25,
+    "Name": "Гоблин в доспехах",
+    "IconName": "icons/Monsters/goblin_8.png",
+    "BaseLife": 90,
+    "LifeModifier": 0.12,
+    "BaseGold": 12,
+    "GoldModifier": 0.1,
+    "SpawnChance": 0.15
+  },
+  {
+    "$type": "CHealingEnemyTemplate",
+    "HealChance": 0.25,
+    "HealPercent": 10,
+    "Name": "Тролль",
+    "IconName": "icons/Monsters/troll_1.png",
+    "BaseLife": 150,
+    "LifeModifier": 0.15,
+    "BaseGold": 20,
+    "GoldModifier": 0.12,
+    "SpawnChance": 0.15
+  },
+  {
+    "$type": "CHealingEnemyTemplate",
+    "HealChance": 0.15,
+    "HealPercent": 15,
+    "Name": "Гоблин-шаман",
+    "IconName": "icons/Monsters/goblin_5.png",
+    "BaseLife": 85,
+    "LifeModifier": 0.1,
+    "BaseGold": 14,
+    "GoldModifier": 0.1,
+    "SpawnChance": 0.1
   }
 ]

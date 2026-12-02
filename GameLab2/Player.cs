@@ -42,6 +42,9 @@ namespace GameLab2
         public BigNumber CurrentDamage => DealDamage();
         public IReadOnlyList<CActiveEffect> Effects => effects;
 
+        // Сколько противников побеждено (влияет на силу следующих) — часть прогресса
+        public int DefeatedCount { get; private set; }
+
         public Player()
         {
             lvl = 1;
@@ -55,6 +58,22 @@ namespace GameLab2
             cooldownTimer = new CCountdownTimer(baseCooldown);
 
             RecalculateStats();
+        }
+
+        // Конструктор для загрузки сохранённого прогресса (используется PlayerSaver).
+        // : this() — сначала выполняется обычный конструктор, потом подставляем сохранённое.
+        public Player(int lvl, BigNumber gold, int cooldownLvl, int defeatedCount) : this()
+        {
+            this.lvl = Math.Max(1, lvl);
+            this.gold = gold;
+            this.cooldownLvl = Math.Max(1, cooldownLvl);
+            DefeatedCount = Math.Max(0, defeatedCount);
+            RecalculateStats();
+        }
+
+        public void AddKill()
+        {
+            DefeatedCount++;
         }
 
         // Вызывается каждый тик игрового таймера
