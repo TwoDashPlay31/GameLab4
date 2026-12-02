@@ -6,7 +6,7 @@ namespace GameLab2
 {
 
 
-    class BigNumber
+    public class BigNumber
     {
 
         private int[] number;
