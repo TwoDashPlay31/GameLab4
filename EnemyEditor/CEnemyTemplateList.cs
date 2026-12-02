@@ -1,128 +1,85 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
-using System.Xml.Linq;
-using System.IO;
-using System.Text.Json;
+using GameData;
 
 namespace EnemyEditor
 {
+    // Список шаблонов противников в редакторе.
+    // Хранит противников РАЗНЫХ типов в одном списке через базовый тип CEnemyTemplate.
     public class CEnemyTemplateList
     {
-        //Список противников из класса CEnemyTemplate
-        List<CEnemyTemplate> enemies;
+        private List<CEnemyTemplate> enemies;
+
+        // Сохранение/загрузка — через интерфейс. Чтобы перейти, например, на XML,
+        // достаточно заменить new JsonEnemySaver() на другую реализацию ISaveList.
+        private readonly ISaveList<List<CEnemyTemplate>> _serializer = new JsonEnemySaver();
+
         public CEnemyTemplateList()
         {
             enemies = new List<CEnemyTemplate>();
         }
 
-        public void AddEnemy(string name, string iconName, int baseLife, double lifeModifier, int baseGold, double goldModifier, double spawnChance)
-        {
-            CEnemyTemplate newEnemy = new CEnemyTemplate(name, iconName, baseLife, lifeModifier, baseGold, goldModifier, spawnChance);
+        public int Count => enemies.Count;
 
-            enemies.Add(newEnemy);
+        public void AddEnemy(CEnemyTemplate enemy)
+        {
+            enemies.Add(enemy);
         }
 
-        public CEnemyTemplate GetEnemyByName(string name)
+        public CEnemyTemplate? GetEnemyByName(string name)
         {
             foreach (var enemy in enemies)
             {
                 if (enemy.Name == name)
-                {
                     return enemy;
-                }
             }
             return null;
         }
 
-        public CEnemyTemplate GetEnemyByIndex(int id)
+        public CEnemyTemplate? GetEnemyByIndex(int id)
         {
             if (id >= 0 && id < enemies.Count)
-            {
-                return enemies[id]; 
-            }
+                return enemies[id];
 
             return null;
         }
 
         public void DeleteEnemyByName(string name)
         {
-            foreach (var enemy in enemies)
-            {
-                if (enemy.Name == name)
-                {
-                    enemies.Remove(enemy);
-                    return;
-                }
-            }
-            return;
+            CEnemyTemplate? enemy = GetEnemyByName(name);
+            if (enemy != null)
+                enemies.Remove(enemy);
         }
 
         public void DeleteEnemyByIndex(int id)
         {
             if (id >= 0 && id < enemies.Count)
-            {
                 enemies.RemoveAt(id);
-                return;
-            }
-
-            return;
         }
 
         public void EditEnemyByIndex(int id, CEnemyTemplate updatedEnemy)
         {
             if (id >= 0 && id < enemies.Count)
-            {
-                enemies[id] = updatedEnemy; 
-            }
+                enemies[id] = updatedEnemy;
         }
 
+        // Строки для списка в окне: "Имя — Тип"
         public List<string> GetListOfEnemyNames()
         {
             List<string> names = new List<string>();
-
             foreach (var enemy in enemies)
-            {
-                names.Add(enemy.Name);
-            }
-
+                names.Add($"{enemy.Name} — {enemy.TypeTitle()}"); // TypeTitle() у каждого типа свой
             return names;
         }
 
         public void SaveToJson(string path)
         {
-            
-            string jsonString = JsonSerializer.Serialize(enemies);
-
-            
-            File.WriteAllText(path, jsonString);
+            _serializer.Save(enemies, path);
         }
 
         public void LoadFromJson(string path)
         {
-            if (!File.Exists(path)) return;
-
-            string jsonFromFile = File.ReadAllText(path);
-
-            enemies.Clear();
-
-            using (JsonDocument doc = JsonDocument.Parse(jsonFromFile))
-            {
-
-                foreach (JsonElement element in doc.RootElement.EnumerateArray())
-                {
-                    string name = element.GetProperty("Name").GetString();
-                    string iconName = element.GetProperty("IconName").GetString();
-                    int baseLife = element.GetProperty("BaseLife").GetInt32();
-                    double lifeModifier = element.GetProperty("LifeModifier").GetDouble();
-                    int baseGold = element.GetProperty("BaseGold").GetInt32();
-                    double goldModifier = element.GetProperty("GoldModifier").GetDouble();
-                    double spawnChance = element.GetProperty("SpawnChance").GetDouble();
-
-                    CEnemyTemplate enemy = new CEnemyTemplate(name, iconName, baseLife, lifeModifier, baseGold, goldModifier, spawnChance);
-                    enemies.Add(enemy);
-                }
-            }
+            enemies = _serializer.Load(path);
         }
     }
 }
