@@ -11,7 +11,10 @@ namespace GameLab2
         private Player _player;
         private IEnemy _currentEnemy;
         private EnemyList _enemyStorage;
-        private int _defeatedCount = 0;
+
+        // Прогресс игрока сохраняется через интерфейс ISaveList<Player>
+        private readonly GameData.ISaveList<Player> _playerSaver = new PlayerSaver();
+        private readonly string progressPath = Path.Combine(AppContext.BaseDirectory, "progress.json");
 
         // Бонусные сферы и игровой таймер (перенесено из GameLab3)
         private CBonusController _bonusController;
@@ -63,8 +66,27 @@ namespace GameLab2
 
         private void SpawnNewEnemy()
         {
-            _currentEnemy = _enemyStorage.GetNextEnemy(_defeatedCount);
+            _currentEnemy = _enemyStorage.GetNextEnemy(_player.DefeatedCount);
             UpdateUI();
+        }
+
+        private void SaveProgress_Click(object sender, RoutedEventArgs e)
+        {
+            _playerSaver.Save(_player, progressPath);
+            AddLog("Прогресс сохранён");
+        }
+
+        private void LoadProgress_Click(object sender, RoutedEventArgs e)
+        {
+            if (!File.Exists(progressPath))
+            {
+                AddLog("Сохранения ещё нет");
+                return;
+            }
+
+            _player = _playerSaver.Load(progressPath);
+            AddLog($"Прогресс загружен: уровень {_player.Lvl}, золото {_player.Gold}");
+            SpawnNewEnemy();
         }
 
         // Клик по зоне: сначала проверяем сферы, если мимо — атакуем врага
@@ -91,13 +113,17 @@ namespace GameLab2
 
             BigNumber damage = _player.DealDamage();
 
+            // TakeDamage вызывается через интерфейс IEnemy — сработает версия нужного типа
             bool isDead = _currentEnemy.TakeDamage(damage, out BigNumber reward);
+
+            if (_currentEnemy is CHealingEnemy healing && healing.HealedLastHit)
+                AddLog($"{_currentEnemy.Name} вылечился!");
 
             if (isDead)
             {
                 _player.AddGold(reward);
                 AddLog($"{_currentEnemy.Name} побеждён, +{reward} золота");
-                _defeatedCount++;
+                _player.AddKill();
                 SpawnNewEnemy();
             }
 
@@ -146,6 +172,7 @@ namespace GameLab2
 
             EnemyHitPoint.Text = _currentEnemy.CurrentHitPoints.ToString();
             EnemyName.Text = _currentEnemy.Name;
+            EnemyType.Text = _currentEnemy.TypeTitle;
             GoldFromenemy.Text = _currentEnemy.GoldReward.ToString();
             UpgradeCost.Text = $"цена: {_player.UpgradeCost}";
             TxtCooldownLevel.Text = $"Перезарядка ({_player.CurrentCooldown:F2} с)";
@@ -161,9 +188,7 @@ namespace GameLab2
                 try
                 {
                     string iconName = _currentEnemy.Icon.Replace("\"", "").Trim();
-                    string cleanPath = System.IO.Path.IsPathRooted(iconName)
-                        ? iconName
-                        : System.IO.Path.Combine(AppContext.BaseDirectory, iconName);
+                    string cleanPath = FindIconPath(iconName);
 
                     if (System.IO.File.Exists(cleanPath))
                     {
@@ -189,12 +214,30 @@ namespace GameLab2
             }
         }
 
+        // Редактор сохраняет только имя файла иконки ("goblin_1.png"),
+        // поэтому если файла нет по прямому пути — ищем его во всей папке icons
+        private string FindIconPath(string iconName)
+        {
+            string path = System.IO.Path.IsPathRooted(iconName)
+                ? iconName
+                : System.IO.Path.Combine(AppContext.BaseDirectory, iconName);
+            if (File.Exists(path)) return path;
+
+            string iconsDir = System.IO.Path.Combine(AppContext.BaseDirectory, "icons");
+            if (Directory.Exists(iconsDir))
+            {
+                string[] found = Directory.GetFiles(iconsDir, System.IO.Path.GetFileName(iconName), SearchOption.AllDirectories);
+                if (found.Length > 0) return found[0];
+            }
+            return path;
+        }
+
         private void NextEnemy(object sender, RoutedEventArgs e) => SpawnNewEnemy();
         private void RepeatEnemy(object sender, RoutedEventArgs e)
         {
             if (_currentEnemy == null) return;
 
-            _currentEnemy = _enemyStorage.RepeatLast(_defeatedCount);
+            _currentEnemy = _enemyStorage.RepeatLast(_player.DefeatedCount);
 
             UpdateUI();
         }

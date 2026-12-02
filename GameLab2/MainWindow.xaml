@@ -6,8 +6,8 @@
         xmlns:local="clr-namespace:GameLab2"
         mc:Ignorable="d"
         Title="GameLab2 — Кликер"
-        Height="640" Width="980"
-        MinHeight="560" MinWidth="860"
+        Height="660" Width="1060"
+        MinHeight="580" MinWidth="960"
         WindowStartupLocation="CenterScreen"
         Background="#F0F0F0">
     <Grid>
@@ -28,6 +28,8 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Сохранить" Click="SaveProgress_Click" Width="90" Height="30" Margin="0,0,8,0"/>
+                    <Button Content="Загрузить" Click="LoadProgress_Click" Width="90" Height="30" Margin="0,0,28,0"/>
                     <StackPanel Margin="0,0,28,0">
                         <TextBlock Text="Золото" FontSize="12" Foreground="Gray"/>
                         <TextBlock x:Name="PlayerGold" FontSize="20" FontWeight="Bold"/>
@@ -65,6 +67,7 @@
                     <Grid Grid.Row="0" Margin="14,12,14,0">
                         <StackPanel>
                             <TextBlock x:Name="EnemyName" FontSize="20" FontWeight="Bold"/>
+                            <TextBlock x:Name="EnemyType" FontSize="12" Foreground="#666666" Margin="0,2,0,0"/>
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <TextBlock Text="Здоровье: " FontSize="12" Foreground="Gray"/>
                                 <TextBlock x:Name="EnemyHitPoint" FontSize="12" FontWeight="Bold"/>
