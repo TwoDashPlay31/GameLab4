@@ -1,50 +1,25 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
+using System.Linq;
+using GameData;
 
 namespace GameLab2
 {
-    public class EnemyTemplate
-    {
-        public string Name { get; set; }
-        public string IconName { get; set; }
-        public int BaseLife { get; set; }
-        public double LifeModifier { get; set; }
-        public int BaseGold { get; set; }
-        public double GoldModifier { get; set; }
-        public double SpawnChance { get; set; }
-    }
+    // Хранилище шаблонов противников и выбор следующего противника.
+    // Шаблоны (CEnemyTemplate) загружаются из того же JSON, что сохраняет редактор,
+    // через интерфейс ISaveList — EnemyList не знает, как именно читается файл.
     class EnemyList
     {
-        private List<EnemyTemplate> templates = new List<EnemyTemplate>();
+        private List<CEnemyTemplate> templates = new List<CEnemyTemplate>();
+        private readonly ISaveList<List<CEnemyTemplate>> _loader = new JsonEnemySaver();
         private Random rng = new Random();
+        private CEnemyTemplate? lastTemplate;
+
+        public int Count => templates.Count;
 
         public void LoadFromJson(string path)
         {
-            if (!File.Exists(path)) return;
-
-            string jsonFromFile = File.ReadAllText(path);
-            templates.Clear();
-
-            using (JsonDocument doc = JsonDocument.Parse(jsonFromFile))
-            {
-                foreach (JsonElement element in doc.RootElement.EnumerateArray())
-                {
-                    EnemyTemplate template = new EnemyTemplate
-                    {
-                        Name = element.GetProperty("Name").GetString(),
-                        IconName = element.GetProperty("IconName").GetString(),
-                        BaseLife = element.GetProperty("BaseLife").GetInt32(),
-                        LifeModifier = element.GetProperty("LifeModifier").GetDouble(),
-                        BaseGold = element.GetProperty("BaseGold").GetInt32(),
-                        GoldModifier = element.GetProperty("GoldModifier").GetDouble(),
-                        SpawnChance = element.GetProperty("SpawnChance").GetDouble()
-                    };
-                    templates.Add(template);
-                }
-            }
-
+            templates = _loader.Load(path);
             NormalizeChances();
         }
 
@@ -63,7 +38,7 @@ namespace GameLab2
             }
         }
 
-        private EnemyTemplate FindByChance(double chance)
+        private CEnemyTemplate? FindByChance(double chance)
         {
             double sum = 0;
             for (int i = 0; i < templates.Count; i++)
@@ -74,13 +49,24 @@ namespace GameLab2
             return templates.Count > 0 ? templates[0] : null;
         }
 
-        public Enemy GetNextEnemy(int defeatedCount)
+        public IEnemy GetNextEnemy(int defeatedCount)
         {
-            EnemyTemplate template = FindByChance(rng.NextDouble());
+            lastTemplate = FindByChance(rng.NextDouble());
+            return CreateFromTemplate(lastTemplate, defeatedCount);
+        }
 
+        // Тот же противник ещё раз (кнопка "Повторить")
+        public IEnemy RepeatLast(int defeatedCount)
+        {
+            return CreateFromTemplate(lastTemplate, defeatedCount);
+        }
+
+        private IEnemy CreateFromTemplate(CEnemyTemplate? template, int defeatedCount)
+        {
             if (template == null)
             {
-                return new Enemy("Заглушка", new BigNumber("100"), new BigNumber("10"), "default.png");
+                return EnemyFactory.CreateEnemy("CNormalEnemy",
+                    "Заглушка", new BigNumber("100"), new BigNumber("10"), "");
             }
 
             BigNumber hpValue = new BigNumber(template.BaseLife.ToString());
@@ -92,7 +78,12 @@ namespace GameLab2
                 goldValue = goldValue * (1.0 + template.GoldModifier);
             }
 
-            return new Enemy(template.Name, hpValue, goldValue, template.IconName);
+            // общие параметры конструктора + особые параметры типа (броня, шанс лечения...)
+            object[] baseArgs = { template.Name, hpValue, goldValue, template.IconName };
+            object[] args = baseArgs.Concat(template.GetExtraArgs()).ToArray();
+
+            // CArmoredEnemyTemplate -> "CArmoredEnemy" -> фабрика создаёт нужный класс
+            return EnemyFactory.CreateEnemy(template.GetEnemyTypeName(), args);
         }
     }
 }

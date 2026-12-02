@@ -9,7 +9,7 @@ namespace GameLab2
     public partial class MainWindow : Window
     {
         private Player _player;
-        private Enemy _currentEnemy;
+        private IEnemy _currentEnemy;
         private EnemyList _enemyStorage;
         private int _defeatedCount = 0;
 
@@ -194,12 +194,7 @@ namespace GameLab2
         {
             if (_currentEnemy == null) return;
 
-            _currentEnemy = new Enemy(
-                _currentEnemy.Name,
-                _currentEnemy.MaxHitPoints,
-                _currentEnemy.GoldReward,
-                _currentEnemy.Icon
-            );
+            _currentEnemy = _enemyStorage.RepeatLast(_defeatedCount);
 
             UpdateUI();
         }
